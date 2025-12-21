@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Product Management Test Suite" verbose="1" parallel="tests" thread-count="3">
+
+    <!-- Global parameters -->
+    <parameter name="browser" value="firefox"/>
+    <parameter name="environment" value="test"/>
+
+    <!-- All Tests -->
+    <test name="All Scenarios">
+        <classes>
+            <class name="org.umontpellier.m2info.runners.TestRunner"/>
+        </classes>
+    </test>
+
+    <!-- Smoke Tests Only -->
+    <test name="Smoke Tests" enabled="false">
+        <classes>
+            <class name="org.umontpellier.m2info.runners.SmokeTestRunner"/>
+        </classes>
+    </test>
+
+    <!-- Regression Tests Only -->
+    <test name="Regression Tests" enabled="false">
+        <classes>
+            <class name="org.umontpellier.m2info.runners.RegressionTestRunner"/>
+        </classes>
+    </test>
+
+</suite>

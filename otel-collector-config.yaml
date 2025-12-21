@@ -1,0 +1,32 @@
+receivers:
+  # OTLP is the recommended protocol for receiving data.
+  otlp:
+    protocols:
+      grpc:
+        endpoint: "0.0.0.0:4317" # Standard OTLP/gRPC port
+      http:
+        endpoint: "0.0.0.0:4318" # Standard OTLP/HTTP port
+        cors:
+          # Allow the frontend application to send traces via HTTP
+          allowed_origins: ["http://localhost:5174"]
+          allowed_headers:
+            - traceparent
+            - tracestate
+            - baggage
+            - content-type
+          max_age: 7200
+
+exporters:
+  otlp/jeager:
+    # jaeger-tracing is the service name from docker-compose
+    endpoint: "http://jaeger-tracing:4317"
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      # Use the OTLP receiver
+      receivers: [otlp]
+      # Use the OTLP exporter to send data to Jaeger's OTLP gRPC endpoint
+      exporters: [otlp/jeager]

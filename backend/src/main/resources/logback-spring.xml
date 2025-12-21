@@ -1,0 +1,32 @@
+<configuration>
+
+    <!-- Use Spring property for log path with fallback to project directory -->
+    <springProperty scope="context" name="LOG_PATH" source="logging.file.path" defaultValue="${user.dir}/logs"/>
+
+    <!-- JSON appender for operation logs only -->
+    <appender name="JSON" class="ch.qos.logback.core.FileAppender">
+        <file>${LOG_PATH}/user-operations.json</file>
+        <encoder>
+            <pattern>%msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Console appender for all logs -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Only your ProductService logs go to the JSON file -->
+    <logger name="org.university.m2info.loggingproject.service.ProductService" level="INFO" additivity="false">
+        <appender-ref ref="JSON"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- Everything else only goes to the console -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

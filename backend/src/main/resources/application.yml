@@ -1,0 +1,11 @@
+spring:
+    application:
+        name: logging-project
+    data:
+      mongodb:
+        uri: ${MONGO_URI}
+
+# Logging configuration
+logging:
+  file:
+    path: ./logs  # Relative to working directory (will use ${user.dir}/logs as fallback)

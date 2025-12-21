@@ -1,0 +1,46 @@
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: jaeger-tracing
+    ports:
+      - "16686:16686"
+      - "14250:14250"  # gRPC for OTEL collector
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel-collector
+    depends_on:
+      - jaeger
+    ports:
+      - "9411:9411"    # Zipkin HTTP
+      - "4317:4317"    # OTLP/gRPC (Recommended for backend/collector communication)
+      - "4318:4318"    # OTLP/HTTP (Commonly used by web/browser SDKs)
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel/config.yaml
+    command: ["--config", "/etc/otel/config.yaml"]
+
+  backend:
+    build:
+      context: ./backend
+    container_name: logging-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: ${MONGO_URI}
+    volumes:
+      - ./logs:/app/logs          # Persist logs to host
+    depends_on:
+        - otel-collector
+        - jaeger
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: logging-frontend
+    ports:
+      - "5174:5174"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
